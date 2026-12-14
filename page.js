@@ -2,6 +2,9 @@
 // <link rel="alternate" type="application/rss+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=...">
 // and again as channelMetadataRenderer.rssUrl. A soft navigation can leave the
 // link pointing at the previous channel, so a different live rssUrl wins.
+// This function only finds the URL. Copying it here can hang: execCommand
+// often returns false from an injected script, and the page's clipboard
+// promise then never settles, so the toolbar click never finishes.
 function copyYouTubeFeed() {
   function readYouTubeFeed() {
     const FEED = "https://www.youtube.com/feeds/videos.xml";
@@ -132,39 +135,5 @@ function copyYouTubeFeed() {
 
   const url = readYouTubeFeed();
   if (!url) return { ok: false, reason: "no-feed" };
-
-  const area = document.createElement("textarea");
-  area.value = url;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.top = "0";
-  area.style.left = "0";
-  area.style.opacity = "0";
-  document.documentElement.appendChild(area);
-  area.focus();
-  area.select();
-  try {
-    area.setSelectionRange(0, url.length);
-  } catch (err) {
-    // Some documents reject setSelectionRange on a detached field.
-  }
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch (err) {
-    copied = false;
-  }
-  area.remove();
-  if (copied) return { ok: true, url: url };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(url).then(
-      function () {
-        return { ok: true, url: url };
-      },
-      function () {
-        return { ok: false, url: url };
-      }
-    );
-  }
-  return { ok: false, url: url };
+  return { ok: true, url: url };
 }

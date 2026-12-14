@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "YouTube RSS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Copy the YouTube channel or playlist RSS feed URL from the page source.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab", "nativeMessaging", "scripting"],
   "host_permissions": [
     "https://*.youtube.com/*",
     "https://youtube.com/*",
